@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+
+# Vibe-Coded with Gemini and reviewed by NN21
+# requires the installation of ImageMagick
+# e.g. "brew install imagemagick-full"
+
 import argparse
 import shutil
 import subprocess
