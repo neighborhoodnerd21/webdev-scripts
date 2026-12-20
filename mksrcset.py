@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-
-# Vibe Coded begrudginly with Gemini because I was tired.
-
-# Requires imagemagick-full installed:
-# brew install imagemagick-full
-
+import argparse
 import shutil
 import subprocess
 from pathlib import Path
@@ -31,7 +26,7 @@ def get_imagemagick_cmd() -> str:
 
 
 def build_picture_html(
-    stem: str, avif_entries: list[str], webp_entries: list[str], fallback_name: str
+    avif_entries: list[str], webp_entries: list[str], fallback_name: str
 ) -> str:
     """Generate clean, responsive <picture> HTML markup."""
     prefix = HTML_IMG_PATH.rstrip("/")
@@ -152,13 +147,29 @@ def generate_srcset_images():
 
         # 4. Write matching <picture> HTML snippet to a dedicated file
         html_content = build_picture_html(
-            img_path.stem, avif_srcset_entries, webp_srcset_entries, fallback_name
+            avif_srcset_entries, webp_srcset_entries, fallback_name
         )
         html_path = output_dir / f"{img_path.stem}.html"
         html_path.write_text(html_content, encoding="utf-8")
         print(f"  -> Saved markup to {html_path.name}\n")
 
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(
+        prog="make-srcset",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=(
+            "Generate responsive AVIF and WebP image sets plus <picture> HTML snippets\n"
+            "for all .jpg, .jpeg, .png, and .webp images in the current directory.\n\n"
+            "Outputs are saved into a ./srcset/ subfolder:\n"
+            "  - Resized .avif and .webp files (480w to 1920w)\n"
+            "  - A single 1920w .jpg fallback image\n"
+            "  - A <filename>.html snippet using './public/img' paths"
+        ),
+    )
+    parser.parse_args()
     generate_srcset_images()
 
+
+if __name__ == "__main__":
+    main()
